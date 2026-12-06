@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Scanner ISBN">
-<meta name="theme-color" content="#16150f">
+<meta name="theme-color" content="#000000">
 <title>Scanner ISBN</title>
 <style>
 :root{--bg:#fff;--card:#fafafa;--ink:#000;--mute:#5f5f5f;--line:#e2e2e2;--line2:#bdbdbd;--acc:#000;--acc-ink:#fff;--warn:#b45f00;--warn-bg:#fff4e0;--warn-line:#e0a050;--err:#000;--err-bg:transparent;--ok:#000;--ok-bg:transparent}
@@ -16,41 +16,37 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div id="root"></div>
-<style>
+
 .app{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 170px}
 h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
 .sub{color:var(--mute);margin:0 0 16px;font-size:14px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:0;background:var(--card);border:1px solid var(--line)}
 .top .tot{font-weight:700;font-size:15px}
 .top .tot.full{color:var(--warn)}
 .top .rz{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:6px 2px;cursor:pointer;text-decoration:underline}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;border-radius:12px;padding:13px 16px;min-height:48px;width:100%;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:14px;margin-bottom:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;border-radius:0;padding:13px 16px;min-height:48px;width:100%;cursor:pointer}
 .btn:active{transform:scale(.99)}
 .btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:17px;min-height:56px}
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 .hid{display:none}
-textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:0;padding:10px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
 html,body{overflow-x:hidden}
 .head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
 .head h2{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+li{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:0;margin-bottom:6px}
 li code{flex:1;font:16px ui-monospace,Menlo,monospace;letter-spacing:.02em;word-break:break-all}
 li .n{color:var(--mute);font-size:12px;width:22px;text-align:right}
-li button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
+li button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:0}
 li.bad{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
 li.bad .n,li.bad button{color:var(--warn)}
 li .why{display:block;font:12px system-ui,sans-serif;letter-spacing:0;margin-top:2px}
-.empty{color:var(--mute);text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:12px}
-.msg{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:0}
+.msg{border-radius:0;padding:10px 12px;font-size:14px;margin-top:10px}
 .msg.ok{background:var(--ok-bg);color:var(--ok)}
 .msg.warn{background:var(--warn-bg);color:var(--warn)}
 .msg.err{background:var(--err-bg);color:var(--err)}
@@ -64,21 +60,21 @@ li .why{display:block;font:12px system-ui,sans-serif;letter-spacing:0;margin-top
 h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:4px 0 4px}
 .sub,.head h2,.top .tot,.top .rz,.msg,li code,li .n,.btn{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.top{border-radius:14px;border-color:var(--line2)}
+.top{border-radius:0;border-color:var(--line2)}
 .top .tot{font-size:13px;letter-spacing:.08em;font-weight:500}
 .top .tot.full{color:var(--warn)}
 .top .acts{display:flex;gap:14px;align-items:center}
-.top .rz{font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;color:var(--ink)}
-.card{border-radius:18px;border-color:var(--line2)}
-.btn{background:transparent;border-color:var(--line2);border-radius:14px;text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:700}
+.top .rz{font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line2);border-radius:0;padding:6px 9px;color:var(--ink)}
+.card{border-radius:0;border-color:var(--line2)}
+.btn{background:transparent;border-color:var(--line2);border-radius:0;text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:700}
 .btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:14px}
 .btn:disabled{opacity:.35}
 .head h2{font-size:11px;letter-spacing:.18em}
 .link{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
-li{border-radius:14px;background:var(--card)}
+li{border-radius:0;background:var(--card)}
 li code{font-size:15px}
 li.bad{border-style:dashed}
-.msg{border:1px solid var(--line2);background:transparent;border-radius:14px;font-size:12px;letter-spacing:.02em;color:var(--ink)}
+.msg{border:1px solid var(--line2);background:transparent;border-radius:0;font-size:12px;letter-spacing:.02em;color:var(--ink)}
 .msg.warn{border-color:var(--warn-line);color:var(--warn);background:var(--warn-bg)}
 .msg.err{border-style:dashed;border-color:var(--ink)}
 .msg.sent{border-color:var(--ink);color:var(--ink);font-weight:700;background:transparent;font-size:13px}
@@ -89,35 +85,48 @@ li.bad{border-style:dashed}
 .live{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden;touch-action:none}
 .live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
 .live .top2{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000a,#0000);z-index:3}
-.live .pill{background:#0008;border:1px solid #fff4;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;color:#fff;font-family:inherit}
-.live .frame{position:absolute;left:50%;top:42%;width:min(88vw,460px);aspect-ratio:2.6/1;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);z-index:2;pointer-events:none;transition:box-shadow .2s}
-.live .frame i{position:absolute;width:26px;height:26px;border:4px solid #5fe3b0;border-radius:4px}
+.live .pill{background:#0008;border:1px solid #fff4;border-radius:0;padding:8px 14px;font-weight:700;font-size:15px;color:#fff;font-family:inherit}
+.live .frame{position:absolute;left:50%;top:42%;width:min(88vw,460px);aspect-ratio:2.6/1;transform:translate(-50%,-50%);border-radius:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);z-index:2;pointer-events:none;transition:box-shadow .2s}
+.live .frame i{position:absolute;width:26px;height:26px;border:4px solid #fff;border-radius:0}
 .live .frame i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0}
 .live .frame i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0}
 .live .frame i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0}
 .live .frame i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0}
 .live .frame b{position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:scan 1.6s ease-in-out infinite alternate}
 @keyframes scan{from{top:18%}to{top:82%}}
-.live .frame.hit{box-shadow:0 0 0 100vmax rgba(31,120,80,.55)}
+.live .frame.hit{box-shadow:0 0 0 100vmax rgba(255,255,255,.35)}
 .live .hint{position:absolute;left:0;right:0;top:calc(42% + min(88vw,460px)/5.2 + 16px);text-align:center;font-size:14px;z-index:3;padding:0 20px;text-shadow:0 1px 3px #000}
 .live .bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);z-index:3;display:flex;flex-direction:column;gap:10px}
 .live .rec{font:14px ui-monospace,Menlo,monospace;display:flex;flex-direction:column;gap:3px;min-height:20px}
-.live .rec span{background:#1f6f4fcc;border-radius:8px;padding:4px 10px;width:max-content}
+.live .rec span{background:#000c;border-radius:0;padding:4px 10px;width:max-content}
 .live .zrow{display:flex;align-items:center;gap:10px}
-.live .zrow input{flex:1;accent-color:#5fe3b0;height:34px}
+.live .zrow input{flex:1;accent-color:#fff;height:34px}
 .live .zrow span{min-width:44px;text-align:right;font-weight:700}
 .live .brow{display:flex;gap:10px}
-.live .brow button{flex:1;appearance:none;border:0;border-radius:14px;min-height:52px;font:inherit;font-weight:700;font-size:16px}
-.live .brow .go{background:#5fc39f;color:#0d1f18}
+.live .brow button{flex:1;appearance:none;border:0;border-radius:0;min-height:52px;font:inherit;font-weight:700;font-size:16px}
+.live .brow .go{background:#fff;color:#000}
 .live .brow .tg{background:#fff2;color:#fff;border:1px solid #fff4}
 .live .brow .tg.on{background:#ffd54a;color:#222}
-.live .errbox{position:absolute;left:16px;right:16px;top:30%;background:#3d1b1b;border:1px solid #ff8f8f;border-radius:14px;padding:16px;z-index:4;font-size:15px}
+.live .errbox{position:absolute;left:16px;right:16px;top:30%;background:#3d1b1b;border:1px solid #ff8f8f;border-radius:0;padding:16px;z-index:4;font-size:15px}
+
+.brand{display:flex;align-items:center;gap:12px}.brand svg{flex:none}.rz.on{background:var(--ink);color:var(--bg)}
+.lst{max-height:calc(100vh - 470px);max-height:calc(100svh - 470px);min-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+li.st-sent{opacity:.6}
+li.st-dup{border-style:dashed}
+li .why{font-size:11px;letter-spacing:.1em}
+li button.auth{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;padding:7px 9px;color:var(--ink)}
+.btn.go{background:var(--acc);color:var(--acc-ink)}
+.btn.red{background:#d11a1a;color:#fff;border-color:#d11a1a}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+</head>
+<body>
+<div id="root"><p style="padding:16px;font-family:system-ui">Chargement…</p></div>
 <script>
+
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGIqlUr2hTbgOrOWkCN8fs1-NXbAjpV2qJo1duln-INZbiCxvZix-yweFruLWoyPuD/exec";
 const QUOTA = 300;
 const { useState, useRef, useEffect } = React;
@@ -241,7 +250,7 @@ async function scanFile(file) {
 
 
 /* ---------- Scanner en direct (cadre, zoom, torche, détection automatique) ---------- */
-function LiveScanner({ onClose, onCode, knownRef }) {
+function LiveScanner({ onClose, onCode }) {
   const vref = useRef(null), boxRef = useRef(null), wrapRef = useRef(null);
   const st = useRef({ stream: null, running: true, z: 1, hw: false, track: null, audio: null });
   const [err, setErr] = useState(null);
@@ -320,6 +329,7 @@ function LiveScanner({ onClose, onCode, knownRef }) {
       const cv = document.createElement("canvas");
       const ctx = cv.getContext("2d", { willReadFrequently: true });
       let lastMsg = 0;
+      const dupSeen = new Set();
       while (S.running) {
         await new Promise(r => setTimeout(r, 90));
         const v = vref.current, wrap = wrapRef.current, box = boxRef.current;
@@ -351,12 +361,16 @@ function LiveScanner({ onClose, onCode, knownRef }) {
           if (now - lastMsg > 1500) { setHint("Code lu (" + code + ") : ce n'est pas un ISBN 978/979"); lastMsg = now; }
           continue;
         }
-        if (knownRef.current.has(code)) {
-          if (now - lastMsg > 1500) { setHint("Déjà dans la liste : " + code); lastMsg = now; }
+        const status = onCode(code);
+        if (status === "dup") {
+          if (!dupSeen.has(code)) {
+            dupSeen.add(code); beep();
+            setHint("Doublon : " + code + " (à autoriser ou ✕ dans la liste)");
+          } else if (now - lastMsg > 1500) setHint("Déjà scanné : " + code);
+          lastMsg = now;
+          await new Promise(r => setTimeout(r, 600));
           continue;
         }
-        knownRef.current.add(code);
-        onCode(code);
         beep();
         setHit(true); setTimeout(() => setHit(false), 350);
         setCount(c => c + 1);
@@ -411,13 +425,17 @@ function LiveScanner({ onClose, onCode, knownRef }) {
 }
 
 /* ---------- App ---------- */
+let uid = 0;
+const LBL = { wait: "EN ATTENTE", sending: "ENVOI…", sent: "ENVOYÉ ✓", dup: "DOUBLON", sheet: "DÉJÀ DANS LE SHEET", bad: "À VÉRIFIER" };
 function App() {
-  const [list, setList] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("isbns") || "[]"); } catch (e) { return []; }
+  const [items, setItems] = useState(() => {
+    try {
+      const a = JSON.parse(localStorage.getItem("items8") || "[]");
+      return a.map(it => ({ ...it, id: ++uid, st: it.st === "sending" ? "wait" : it.st }));
+    } catch (e) { return []; }
   });
-  const [total, setTotal] = useState(() => {
-    try { return parseInt(localStorage.getItem("totalSent") || "0", 10) || 0; } catch (e) { return 0; }
-  });
+  const itemsRef = useRef(items); itemsRef.current = items;
+  const [total, setTotal] = useState(() => { try { return parseInt(localStorage.getItem("totalSent") || "0", 10) || 0; } catch (e) { return 0; } });
   const [busy, setBusy] = useState(null);
   const [sending, setSending] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -426,13 +444,16 @@ function App() {
   const [showPaste, setShowPaste] = useState(false);
   const [fallbackText, setFallbackText] = useState(null);
   const [resetArmed, setResetArmed] = useState(false);
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "auto"; } catch (e) { return "auto"; } });
   const [live, setLive] = useState(false);
+  const [photo, setPhoto] = useState(null); // {ok, codes}
+  const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "auto"; } catch (e) { return "auto"; } });
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("auto") !== "0"; } catch (e) { return true; } });
+  const [autoErr, setAutoErr] = useState("");
   const camRef = useRef(null), galRef = useRef(null);
-  const knownRef = useRef(new Set());
 
-  useEffect(() => { try { localStorage.setItem("isbns", JSON.stringify(list)); } catch (e) {} }, [list]);
+  useEffect(() => { try { localStorage.setItem("items8", JSON.stringify(items.map(({ isbn, st, copy }) => ({ isbn, st, copy })))); } catch (e) {} }, [items]);
   useEffect(() => { try { localStorage.setItem("totalSent", String(total)); } catch (e) {} }, [total]);
+  useEffect(() => { try { localStorage.setItem("auto", auto ? "1" : "0"); } catch (e) {} }, [auto]);
   useEffect(() => {
     const r = document.documentElement;
     if (theme === "noir") r.setAttribute("data-theme", "dark");
@@ -442,104 +463,88 @@ function App() {
   }, [theme]);
   const cycleTheme = () => setTheme(t => t === "auto" ? "noir" : t === "noir" ? "blanc" : "auto");
 
-  const valid = list.filter(isbn13Valid);
-  const invalid = list.filter(x => !isbn13Valid(x));
+  const waiting = items.filter(it => it.st === "wait" && isbn13Valid(it.isbn));
+  const dups = items.filter(it => it.st === "dup");
+  const invalidN = items.filter(it => it.st === "wait" && !isbn13Valid(it.isbn)).length;
 
-  // Ajoute en dédoublonnant ; retourne le nombre de numéros réellement nouveaux
-  const addIsbns = (arr) => {
-    const set = new Set(list);
-    const fresh = [];
-    for (const x of arr) if (!set.has(x)) { set.add(x); fresh.push(x); }
-    if (fresh.length) setList([...list, ...fresh]);
-    return fresh;
-  };
+  useEffect(() => {
+    const key = waiting.map(it => it.isbn).join(",");
+    if (!auto || !waiting.length || sending || busy || live || autoErr === key) return;
+    const t = setTimeout(() => sendToSheets(), 800);
+    return () => clearTimeout(t);
+  }, [items, auto, sending, busy, live, autoErr]);
 
-  function summary(arr, fresh, extra) {
-    const badNew = fresh.filter(x => !isbn13Valid(x)).length;
-    const parts = [`${fresh.length} nouvel${fresh.length > 1 ? "s" : ""} numéro${fresh.length > 1 ? "s" : ""} ajouté${fresh.length > 1 ? "s" : ""}`];
-    if (arr.length > fresh.length) parts.push(`${arr.length - fresh.length} déjà dans la liste`);
-    if (badNew) parts.push(`⚠️ ${badNew} à vérifier (en orange)`);
-    if (extra) parts.push(extra);
-    return { t: badNew || extra ? "warn" : "ok", s: parts.join(" · ") + "." };
+  // Ajoute un numéro. Retourne "new" ou "dup" (déjà scanné : ligne DOUBLON à autoriser ou supprimer).
+  function addCode(code) {
+    const exists = itemsRef.current.some(it => it.isbn === code);
+    const it = { id: ++uid, isbn: code, st: exists ? "dup" : (isbn13Valid(code) ? "wait" : "bad") };
+    itemsRef.current = [...itemsRef.current, it];
+    setItems(prev => [...prev, it]);
+    return exists ? "dup" : "new";
   }
+  const setSt = (id, st, extra) => setItems(prev => prev.map(it => it.id === id ? { ...it, st, ...(extra || {}) } : it));
+  const removeItem = (id) => setItems(prev => prev.filter(it => it.id !== id));
 
   async function onFiles(e) {
     const files = [...e.target.files];
     e.target.value = "";
     if (!files.length) return;
-    setMsg(null); setSendMsg(null);
+    setMsg(null); setSendMsg(null); setPhoto(null);
     const all = [];
-    let failed = 0;
     for (let i = 0; i < files.length; i++) {
       setBusy(`Analyse de la photo ${i + 1}/${files.length}…`);
       await tick();
-      try { all.push(...await scanFile(files[i])); } catch (err) { failed++; }
+      try { all.push(...await scanFile(files[i])); } catch (err) {}
     }
     setBusy(null);
     const uniq = [...new Set(parseIsbns(all.join("\n")))];
-    if (!uniq.length) {
-      setMsg({ t: "err", s: failed ? "Impossible de lire la photo." : "Aucun code-barres détecté. Rapprochez-vous, évitez les reflets, ou collez les numéros à la main." });
-      return;
-    }
-    const fresh = addIsbns(uniq);
-    setMsg(summary(uniq, fresh, failed ? `${failed} photo(s) illisible(s)` : null));
+    setPhoto({ ok: uniq.length > 0, codes: uniq });
   }
-
-  function openLive() {
-    knownRef.current = new Set(list);
-    setMsg(null); setSendMsg(null); setLive(true);
-  }
-  function onLiveCode(code) {
-    setList(prev => prev.includes(code) ? prev : [...prev, code]);
+  function photoValidate() {
+    if (!photo) return;
+    if (photo.ok) { photo.codes.forEach(addCode); setMsg(null); }
+    setPhoto(null);
+    setTimeout(() => camRef.current && camRef.current.click(), 50);
   }
 
   function addPasted() {
     const uniq = [...new Set(parseIsbns(paste))];
     if (!uniq.length) { setMsg({ t: "err", s: "Aucun numéro trouvé." }); return; }
-    const fresh = addIsbns(uniq);
-    setPaste(""); setShowPaste(false); setSendMsg(null);
-    setMsg(summary(uniq, fresh, null));
+    uniq.forEach(addCode);
+    setPaste(""); setShowPaste(false); setSendMsg(null); setMsg(null);
   }
 
   async function copyList() {
-    const text = valid.join("\n");
-    try { await navigator.clipboard.writeText(text); setFallbackText(null); setSendMsg({ t: "ok", s: `${valid.length} ISBN valide${valid.length > 1 ? "s" : ""} copié${valid.length > 1 ? "s" : ""} : collez-les dans Google Sheets.` }); }
+    const text = waiting.map(it => it.isbn).join("\n");
+    try { await navigator.clipboard.writeText(text); setFallbackText(null); setSendMsg({ t: "ok", s: `${waiting.length} ISBN copié${waiting.length > 1 ? "s" : ""}.` }); }
     catch (e) { setFallbackText(text); setSendMsg({ t: "warn", s: "Copie automatique refusée : sélectionnez le texte ci-dessous." }); }
   }
 
   async function sendToSheets() {
-    if (!valid.length) return;
+    const batch = itemsRef.current.filter(it => it.st === "wait" && isbn13Valid(it.isbn));
+    if (!batch.length) return;
     setSending(true); setSendMsg(null); setFallbackText(null);
-    const toSend = valid.slice();
-    const inScript = !!(window.google && google.script && google.script.run);
+    const ids = batch.map(b => b.id);
+    setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, st: "sending" } : it));
+    const toSend = [...new Set(batch.map(b => b.isbn))];
+    const copies = batch.filter(b => b.copy).map(b => b.isbn);
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 30000);
     try {
-      let added = toSend.length, dups = [];
-      if (inScript) {
-        // Servie par Apps Script : appel direct, avec confirmation réelle et anti-doublons côté feuille.
-        const res = await new Promise((resolve, reject) =>
-          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).ajouterIsbns(toSend));
-        added = res.ajoutes; dups = res.doublons || [];
-      } else {
-        // Hors Apps Script : text/plain + no-cors évite la requête préliminaire CORS (réponse non lisible).
-        // Le corps reste du JSON : {"isbns":[...]}. Seuls les ISBN valides partent.
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ isbns: toSend })
-        });
-      }
-      setTotal(t => t + added);
-      setList(prev => prev.filter(x => !toSend.includes(x)));
-      setMsg(null);
-      setSendMsg({ t: "sent", s: `Envoyé vers Google Sheets ✓ (${added} ISBN)`
-        + (dups.length ? ` · ${dups.length} déjà dans la feuille (non ajouté${dups.length > 1 ? "s" : ""})` : "")
-        + (invalid.length ? ` · ⚠️ ${invalid.length} numéro${invalid.length > 1 ? "s" : ""} non envoyé${invalid.length > 1 ? "s" : ""}, à corriger ou supprimer` : " · prêt pour la photo suivante") });
+      // Requête « simple » (pas d'en-tête personnalisé) : Google renvoie sa réponse, lisible ici.
+      const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ isbns: toSend, copies }), signal: ctl.signal });
+      const res = await r.json();
+      if (typeof res.ajoutes !== "number") throw new Error("réponse inattendue");
+      const dupSet = new Set(res.doublons || []);
+      setItems(prev => prev.map(it => !ids.includes(it.id) ? it : { ...it, st: dupSet.has(it.isbn) && !it.copy ? "sheet" : (dupSet.has(it.isbn) ? "sheet" : "sent") }));
+      setTotal(t => t + res.ajoutes);
+      setSendMsg({ t: "sent", s: `Envoyé vers Google Sheets ✓ (${res.ajoutes} ISBN)` + (dupSet.size ? ` · ${dupSet.size} déjà dans le Sheet` : "") + (invalidN ? ` · ⚠️ ${invalidN} à corriger ou supprimer` : "") });
     } catch (e) {
-      setSendMsg({ t: "err", s: inScript
-        ? "Échec de l'écriture dans la feuille : " + ((e && e.message) || e) + ". Vos ISBN sont conservés."
-        : "Envoi impossible (réseau ?). Vos ISBN sont conservés : réessayez, ou utilisez « Copier »." });
+      setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, st: "wait" } : it));
+      setAutoErr(toSend.join(","));
+      setSendMsg({ t: "err", s: "Envoi non confirmé" + (e && e.name === "AbortError" ? " (trop long)" : "") + ". Vos ISBN sont conservés « en attente » : appuyez sur « Envoyer maintenant »." });
     }
+    clearTimeout(to);
     setSending(false);
   }
 
@@ -547,17 +552,20 @@ function App() {
     if (!resetArmed) { setResetArmed(true); setTimeout(() => setResetArmed(false), 4000); return; }
     setTotal(0); setResetArmed(false);
   }
+  function openLive() { setMsg(null); setSendMsg(null); setPhoto(null); setLive(true); }
 
-  const n = list.length;
+  const n = items.length;
+  const shown = items.slice().reverse();
   return html`
     <div class="app">
-      <h1>Scanner ISBN</h1>
-      <p class="sub">Photo · liste · Google Sheets</p>
+      <h1 class="brand"><svg width="34" height="34" viewBox="0 0 64 64" fill="none" role="img" aria-label="Logo"><path d="M8 20V10a2 2 0 0 1 2-2h10M44 8h10a2 2 0 0 1 2 2v10M56 44v10a2 2 0 0 1-2 2H44M20 56H10a2 2 0 0 1-2-2V44" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><g fill="currentColor" opacity=".6"><rect x="17" y="20" width="2" height="24"/><rect x="22" y="20" width="4" height="24"/><rect x="29" y="20" width="2" height="24"/><rect x="34" y="20" width="3" height="24"/><rect x="40" y="20" width="2" height="24"/><rect x="45" y="20" width="2" height="24"/></g><rect x="12" y="31" width="40" height="2" fill="currentColor"/></svg><span>Scanner ISBN</span></h1>
+      <p class="sub">Direct · liste · Google Sheets</p>
 
       <div class="top">
-        <span class=${"tot" + (total >= QUOTA ? " full" : "")}>Total envoyés : ${total} / ${QUOTA}${total >= QUOTA ? " ⚠️" : ""}</span>
+        <span class=${"tot" + (total >= QUOTA ? " full" : "")}>Total envoyés : ${total} / ${QUOTA}</span>
         <span class="acts">
           ${total > 0 && html`<button class="rz" onClick=${resetTotal}>${resetArmed ? "Confirmer ?" : "Remise à 0"}</button>`}
+          <button class=${"rz" + (auto ? " on" : "")} aria-pressed=${auto} onClick=${() => setAuto(!auto)}>Envoi auto</button>
           <button class="rz" aria-label="Thème" onClick=${cycleTheme}>${theme === "auto" ? "Auto" : theme === "noir" ? "Noir" : "Blanc"}</button>
         </span>
       </div>
@@ -567,9 +575,9 @@ function App() {
         <input ref=${galRef} class="hid" type="file" accept="image/*" multiple onChange=${onFiles} />
         <button class="btn primary" disabled=${!!busy} onClick=${openLive}>🎯 Scanner en direct</button>
         <div class="row" style=${{ marginTop: 8 }}>
-          <button class="btn" disabled=${!!busy} onClick=${() => camRef.current.click()}>📷 Photo</button>
-          <button class="btn" disabled=${!!busy} onClick=${() => galRef.current.click()}>🖼️ Galerie</button>
-          <button class="btn" onClick=${() => setShowPaste(!showPaste)}>⌨️ Coller des ISBN</button>
+          <button class="btn" disabled=${!!busy} onClick=${() => camRef.current.click()}>Photo</button>
+          <button class="btn" disabled=${!!busy} onClick=${() => galRef.current.click()}>Galerie</button>
+          <button class="btn" onClick=${() => setShowPaste(!showPaste)}>Coller</button>
         </div>
         ${showPaste && html`
           <div style=${{ marginTop: 10 }}>
@@ -577,39 +585,48 @@ function App() {
             <button class="btn" style=${{ marginTop: 8 }} onClick=${addPasted}>Ajouter à la liste</button>
           </div>`}
         ${busy && html`<div class="msg warn"><span class="spin"></span>${busy}</div>`}
+        ${photo && html`
+          <div style=${{ marginTop: 10 }}>
+            ${photo.ok && html`<div class="msg ok">${photo.codes.join(" · ")}</div>`}
+            <button class=${"btn go" + (photo.ok ? "" : " red")} style=${{ marginTop: 8 }} onClick=${photoValidate}>${photo.ok ? "Panier et continuer" : "Non reconnu · reprendre la photo"}</button>
+            <button class="link" onClick=${() => setPhoto(null)}>Annuler</button>
+          </div>`}
         ${msg && html`<div class=${"msg " + msg.t}>${msg.s}</div>`}
       </div>
 
       <div class="head">
-        <h2>ISBN détectés (${n})</h2>
-        ${n > 0 && html`<button class="link" onClick=${() => { setList([]); setMsg(null); setSendMsg(null); setFallbackText(null); }}>Tout vider</button>`}
+        <h2>Panier · ISBN (${n})</h2>
+        ${n > 0 && html`<button class="link" onClick=${() => { setItems([]); setMsg(null); setSendMsg(null); setFallbackText(null); }}>Tout vider</button>`}
       </div>
       ${n === 0
         ? html`<div class="empty">Aucun ISBN pour l'instant.</div>`
-        : html`<ul>${list.map((x, i) => {
-            const ok = isbn13Valid(x);
+        : html`<ul class="lst">${shown.map((it, i) => {
+            const ok = isbn13Valid(it.isbn);
+            const bad = !ok || it.st === "dup";
             return html`
-            <li key=${x} class=${ok ? "" : "bad"}>
-              <span class="n">${ok ? i + 1 : "⚠️"}</span>
-              <code>${x}${!ok && html`<span class="why">${whyInvalid(x)}</span>`}</code>
-              <button aria-label=${"Supprimer " + x} onClick=${() => setList(list.filter(y => y !== x))}>×</button>
+            <li key=${it.id} class=${(bad ? "bad " : "") + "st-" + it.st}>
+              <span class="n">${n - i}</span>
+              <code>${it.isbn}<span class="why">${!ok ? whyInvalid(it.isbn) : (LBL[it.st] || "") + (it.copy ? " · 2ᵉ exemplaire" : "")}</span></code>
+              ${it.st === "dup" && html`<button class="auth" onClick=${() => setSt(it.id, "wait", { copy: true })}>Autoriser</button>`}
+              <button aria-label=${"Supprimer " + it.isbn} onClick=${() => removeItem(it.id)}>✕</button>
             </li>`; })}</ul>`}
       ${fallbackText && html`<textarea readOnly onFocus=${e => e.target.select()} value=${fallbackText} style=${{ marginTop: 10 }}></textarea>`}
     </div>
 
-    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${onLiveCode} knownRef=${knownRef} />`}
+    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${addCode} />`}
 
     <div class="bar"><div class="in">
       ${sendMsg && html`<div class=${"msg " + sendMsg.t} style=${{ marginTop: 0 }}>${sendMsg.s}</div>`}
       <div class="row">
-        <button class="btn" style=${{ flex: "0 0 38%" }} disabled=${!valid.length} onClick=${copyList}>Copier</button>
-        <button class="btn primary" style=${{ minHeight: 48 }} disabled=${!valid.length || sending || !!busy} onClick=${sendToSheets}>
-          ${sending ? html`<span class="spin"></span>` : null}Envoyer vers Google Sheets${valid.length ? ` (${valid.length})` : ""}
+        <button class="btn" style=${{ flex: "0 0 34%" }} disabled=${!waiting.length} onClick=${copyList}>Copier</button>
+        <button class="btn primary" style=${{ minHeight: 48 }} disabled=${!waiting.length || sending || !!busy} onClick=${sendToSheets}>
+          ${sending ? html`<span class="spin"></span>` : null}Envoyer maintenant${waiting.length ? ` (${waiting.length})` : ""}
         </button>
       </div>
     </div></div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+
 </script>
 </body>
 </html>
