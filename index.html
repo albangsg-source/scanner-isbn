@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scanner ISBN">
+<meta name="theme-color" content="#16150f">
+<title>Scanner ISBN</title>
+<style>
+:root{--bg:#fff;--card:#fafafa;--ink:#000;--mute:#5f5f5f;--line:#e2e2e2;--line2:#bdbdbd;--acc:#000;--acc-ink:#fff;--warn:#b45f00;--warn-bg:#fff4e0;--warn-line:#e0a050;--err:#000;--err-bg:transparent;--ok:#000;--ok-bg:transparent}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#0b0b0b;--ink:#fff;--mute:#9a9a9a;--line:#2b2b2b;--line2:#4a4a4a;--acc:#fff;--acc-ink:#000;--warn:#f5a524;--warn-bg:#241a08;--warn-line:#8a5a10;--err:#fff;--ok:#fff}}
+:root[data-theme=dark]{--bg:#000;--card:#0b0b0b;--ink:#fff;--mute:#9a9a9a;--line:#2b2b2b;--line2:#4a4a4a;--acc:#fff;--acc-ink:#000;--warn:#f5a524;--warn-bg:#241a08;--warn-line:#8a5a10;--err:#fff;--ok:#fff}
+:root[data-theme=light]{--bg:#fff;--card:#fafafa;--ink:#000;--mute:#5f5f5f;--line:#e2e2e2;--line2:#bdbdbd;--acc:#000;--acc-ink:#fff;--warn:#b45f00;--warn-bg:#fff4e0;--warn-line:#e0a050;--err:#000;--ok:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<style>
+.app{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 170px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.top .tot{font-weight:700;font-size:15px}
+.top .tot.full{color:var(--warn)}
+.top .rz{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:6px 2px;cursor:pointer;text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;border-radius:12px;padding:13px 16px;min-height:48px;width:100%;cursor:pointer}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:17px;min-height:56px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.hid{display:none}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
+html,body{overflow-x:hidden}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
+.head h2{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+li code{flex:1;font:16px ui-monospace,Menlo,monospace;letter-spacing:.02em;word-break:break-all}
+li .n{color:var(--mute);font-size:12px;width:22px;text-align:right}
+li button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
+li.bad{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+li.bad .n,li.bad button{color:var(--warn)}
+li .why{display:block;font:12px system-ui,sans-serif;letter-spacing:0;margin-top:2px}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:12px}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.err{background:var(--err-bg);color:var(--err)}
+.msg.sent{font-weight:700;font-size:15px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);margin-top:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.app{padding-bottom:180px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:4px 0 4px}
+.sub,.head h2,.top .tot,.top .rz,.msg,li code,li .n,.btn{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.top{border-radius:14px;border-color:var(--line2)}
+.top .tot{font-size:13px;letter-spacing:.08em;font-weight:500}
+.top .tot.full{color:var(--warn)}
+.top .acts{display:flex;gap:14px;align-items:center}
+.top .rz{font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;color:var(--ink)}
+.card{border-radius:18px;border-color:var(--line2)}
+.btn{background:transparent;border-color:var(--line2);border-radius:14px;text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:700}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:14px}
+.btn:disabled{opacity:.35}
+.head h2{font-size:11px;letter-spacing:.18em}
+.link{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+li{border-radius:14px;background:var(--card)}
+li code{font-size:15px}
+li.bad{border-style:dashed}
+.msg{border:1px solid var(--line2);background:transparent;border-radius:14px;font-size:12px;letter-spacing:.02em;color:var(--ink)}
+.msg.warn{border-color:var(--warn-line);color:var(--warn);background:var(--warn-bg)}
+.msg.err{border-style:dashed;border-color:var(--ink)}
+.msg.sent{border-color:var(--ink);color:var(--ink);font-weight:700;background:transparent;font-size:13px}
+.empty{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.06em;border-color:var(--line2)}
+.bar{border-top-color:var(--line2)}
+
+.livebtn{margin-top:8px}
+.live{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden;touch-action:none}
+.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.live .top2{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000a,#0000);z-index:3}
+.live .pill{background:#0008;border:1px solid #fff4;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;color:#fff;font-family:inherit}
+.live .frame{position:absolute;left:50%;top:42%;width:min(88vw,460px);aspect-ratio:2.6/1;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);z-index:2;pointer-events:none;transition:box-shadow .2s}
+.live .frame i{position:absolute;width:26px;height:26px;border:4px solid #5fe3b0;border-radius:4px}
+.live .frame i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0}
+.live .frame i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0}
+.live .frame i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0}
+.live .frame i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0}
+.live .frame b{position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:18%}to{top:82%}}
+.live .frame.hit{box-shadow:0 0 0 100vmax rgba(31,120,80,.55)}
+.live .hint{position:absolute;left:0;right:0;top:calc(42% + min(88vw,460px)/5.2 + 16px);text-align:center;font-size:14px;z-index:3;padding:0 20px;text-shadow:0 1px 3px #000}
+.live .bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);z-index:3;display:flex;flex-direction:column;gap:10px}
+.live .rec{font:14px ui-monospace,Menlo,monospace;display:flex;flex-direction:column;gap:3px;min-height:20px}
+.live .rec span{background:#1f6f4fcc;border-radius:8px;padding:4px 10px;width:max-content}
+.live .zrow{display:flex;align-items:center;gap:10px}
+.live .zrow input{flex:1;accent-color:#5fe3b0;height:34px}
+.live .zrow span{min-width:44px;text-align:right;font-weight:700}
+.live .brow{display:flex;gap:10px}
+.live .brow button{flex:1;appearance:none;border:0;border-radius:14px;min-height:52px;font:inherit;font-weight:700;font-size:16px}
+.live .brow .go{background:#5fc39f;color:#0d1f18}
+.live .brow .tg{background:#fff2;color:#fff;border:1px solid #fff4}
+.live .brow .tg.on{background:#ffd54a;color:#222}
+.live .errbox{position:absolute;left:16px;right:16px;top:30%;background:#3d1b1b;border:1px solid #ff8f8f;border-radius:14px;padding:16px;z-index:4;font-size:15px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGIqlUr2hTbgOrOWkCN8fs1-NXbAjpV2qJo1duln-INZbiCxvZix-yweFruLWoyPuD/exec";
+const QUOTA = 300;
+const { useState, useRef, useEffect } = React;
+const html = htm.bind(React.createElement);
+
+/* ---------- ISBN utils ---------- */
+// Valide : 13 chiffres, commence par 978/979, clé de contrôle correcte
+function isbn13Valid(s) {
+  if (!/^97[89]\d{10}$/.test(s)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += (+s[i]) * (i % 2 ? 3 : 1);
+  return (10 - (sum % 10)) % 10 === +s[12];
+}
+// Explique pourquoi un numéro est signalé en orange
+function whyInvalid(s) {
+  if (!/^\d+$/.test(s)) return "caractères non numériques";
+  if (s.length < 13) return `incomplet (${s.length}/13 chiffres)`;
+  if (s.length > 13) return `trop long (${s.length} chiffres)`;
+  if (!/^97[89]/.test(s)) return "ne commence pas par 978 ou 979";
+  return "clé de contrôle incorrecte (mal lu ?)";
+}
+function isbn10To13(s) {
+  if (!/^\d{9}[\dX]$/.test(s)) return null;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) sum += (s[i] === "X" ? 10 : +s[i]) * (10 - i);
+  if (sum % 11) return null;
+  const b = "978" + s.slice(0, 9);
+  let t = 0;
+  for (let i = 0; i < 12; i++) t += (+b[i]) * (i % 2 ? 3 : 1);
+  return b + ((10 - (t % 10)) % 10);
+}
+// Extrait les numéros d'un texte libre. Retourne tout dans l'ordre (valides ET douteux) :
+// les douteux sont gardés pour être affichés en orange, jamais écartés en silence.
+function parseIsbns(text) {
+  const all = [];
+  for (const line of String(text).toUpperCase().split(/[\n,;]+/)) {
+    const c = line.replace(/[^0-9X]/g, "");
+    if (!c) continue;
+    if (c.length === 13 && /^97[89]/.test(c)) { all.push(c); continue; }
+    if (c.length === 10) { all.push(isbn10To13(c) || c); continue; }
+    const m = c.replace(/X/g, "").match(/97[89]\d{10}/g);
+    if (m && m.length) all.push(...m); else all.push(c);
+  }
+  return all;
+}
+
+/* ---------- Décodage d'image ---------- */
+async function loadCanvas(file, max = 2400) {
+  let src, w, h;
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) {
+    src = await new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => { res(img); };
+      img.onerror = rej;
+      img.src = u;
+    });
+  }
+  w = src.width || src.naturalWidth; h = src.height || src.naturalHeight;
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+async function zxingTiles(src, found) {
+  const Z = window.ZXing;
+  if (!Z) return false;
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13]);
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader();
+  reader.setHints(hints);
+  const tmp = document.createElement("canvas");
+  const ctx = tmp.getContext("2d", { willReadFrequently: true });
+  const rot = document.createElement("canvas");
+  const rctx = rot.getContext("2d", { willReadFrequently: true });
+  const attempt = (c) => {
+    try {
+      const bm = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)));
+      found.add(reader.decode(bm).getText());
+    } catch (e) { /* rien trouvé */ }
+  };
+  for (const n of [1, 2, 3, 4]) {
+    const ww = src.width / n, wh = src.height / n, steps = 2 * n - 1;
+    for (let j = 0; j < steps; j++) {
+      for (let i = 0; i < steps; i++) {
+        const x = i * ww / 2, y = j * wh / 2;
+        const sc = Math.min(1, 1100 / Math.max(ww, wh));
+        tmp.width = Math.max(1, Math.round(ww * sc)); tmp.height = Math.max(1, Math.round(wh * sc));
+        ctx.drawImage(src, x, y, ww, wh, 0, 0, tmp.width, tmp.height);
+        attempt(tmp);
+        if (n <= 2) {
+          rot.width = tmp.height; rot.height = tmp.width;
+          rctx.setTransform(0, 1, -1, 0, tmp.height, 0);
+          rctx.drawImage(tmp, 0, 0);
+          rctx.setTransform(1, 0, 0, 1, 0, 0);
+          attempt(rot);
+        }
+      }
+      await tick();
+    }
+  }
+  return true;
+}
+
+async function scanFile(file) {
+  const canvas = await loadCanvas(file);
+  const found = new Set();
+  if ("BarcodeDetector" in window) {
+    try {
+      const det = new window.BarcodeDetector({ formats: ["ean_13"] });
+      (await det.detect(canvas)).forEach(r => found.add(r.rawValue));
+    } catch (e) { /* on bascule sur zxing */ }
+  }
+  if (!found.size) await zxingTiles(canvas, found);
+  return [...found];
+}
+
+
+/* ---------- Scanner en direct (cadre, zoom, torche, détection automatique) ---------- */
+function LiveScanner({ onClose, onCode, knownRef }) {
+  const vref = useRef(null), boxRef = useRef(null), wrapRef = useRef(null);
+  const st = useRef({ stream: null, running: true, z: 1, hw: false, track: null, audio: null });
+  const [err, setErr] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [zr, setZr] = useState({ min: 1, max: 4, step: 0.1, hw: false });
+  const [torch, setTorch] = useState(null);
+  const [hit, setHit] = useState(false);
+  const [recent, setRecent] = useState([]);
+  const [count, setCount] = useState(0);
+  const [hint, setHint] = useState("Placez le code-barres dans le cadre");
+
+  function beep() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const a = st.current.audio || (st.current.audio = new AC());
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = "sine"; o.frequency.value = 1100; g.gain.value = 0.15;
+      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.12);
+    } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    const S = st.current;
+    (async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setErr("Caméra indisponible dans ce navigateur (il faut une page en https)."); return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
+        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
+        S.stream = stream;
+        const track = stream.getVideoTracks()[0];
+        S.track = track;
+        const v = vref.current;
+        v.srcObject = stream;
+        await v.play();
+        let caps = {};
+        try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+        if (caps.zoom) {
+          S.hw = true;
+          const mn = caps.zoom.min || 1, mx = Math.min(caps.zoom.max || 4, 8);
+          setZr({ min: mn, max: mx, step: caps.zoom.step || 0.1, hw: true });
+          const init = Math.min(mx, Math.max(mn, 2));
+          setZoom(init);
+          track.applyConstraints({ advanced: [{ zoom: init }] }).catch(() => {});
+        } else { S.hw = false; S.z = 1; }
+        if (caps.torch) setTorch(false);
+        if (caps.focusMode && caps.focusMode.includes("continuous")) {
+          track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+        }
+        decodeLoop();
+      } catch (e) {
+        const n = e && e.name;
+        setErr(n === "NotAllowedError"
+          ? "Accès à la caméra refusé. Autorisez-la dans les réglages du navigateur, ou utilisez « Prendre une photo »."
+          : "Impossible d'ouvrir la caméra (" + (n || "erreur") + "). Utilisez « Prendre une photo ».");
+      }
+    })();
+
+    async function decodeLoop() {
+      const Z = window.ZXing;
+      let reader = null;
+      if (Z) {
+        const hints = new Map();
+        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13]);
+        hints.set(Z.DecodeHintType.TRY_HARDER, true);
+        reader = new Z.MultiFormatReader(); reader.setHints(hints);
+      }
+      let det = null;
+      if ("BarcodeDetector" in window) { try { det = new window.BarcodeDetector({ formats: ["ean_13"] }); } catch (e) {} }
+      const cv = document.createElement("canvas");
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      let lastMsg = 0;
+      while (S.running) {
+        await new Promise(r => setTimeout(r, 90));
+        const v = vref.current, wrap = wrapRef.current, box = boxRef.current;
+        if (!v || !wrap || !box || v.readyState < 2 || !v.videoWidth) continue;
+        const vw = v.videoWidth, vh = v.videoHeight;
+        const wr = wrap.getBoundingClientRect(), br = box.getBoundingClientRect();
+        const s = Math.max(wr.width / vw, wr.height / vh);
+        const z = S.hw ? 1 : S.z;
+        const k = s * z;
+        const cxs = br.left - wr.left + br.width / 2 - wr.width / 2;
+        const cys = br.top - wr.top + br.height / 2 - wr.height / 2;
+        let w = Math.min(vw, br.width / k * 1.12), h = Math.min(vh, br.height / k * 1.25);
+        let sx = vw / 2 + cxs / k - w / 2, sy = vh / 2 + cys / k - h / 2;
+        sx = Math.max(0, Math.min(vw - w, sx)); sy = Math.max(0, Math.min(vh - h, sy));
+        const sc = Math.min(1.6, 1000 / w);
+        cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+        ctx.drawImage(v, sx, sy, w, h, 0, 0, cv.width, cv.height);
+        let code = null;
+        if (det) { try { const r = await det.detect(cv); if (r.length) code = r[0].rawValue; } catch (e) {} }
+        if (!code && reader) {
+          try {
+            const bm = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)));
+            code = reader.decode(bm).getText();
+          } catch (e) {}
+        }
+        if (!code) continue;
+        const now = Date.now();
+        if (!isbn13Valid(code)) {
+          if (now - lastMsg > 1500) { setHint("Code lu (" + code + ") : ce n'est pas un ISBN 978/979"); lastMsg = now; }
+          continue;
+        }
+        if (knownRef.current.has(code)) {
+          if (now - lastMsg > 1500) { setHint("Déjà dans la liste : " + code); lastMsg = now; }
+          continue;
+        }
+        knownRef.current.add(code);
+        onCode(code);
+        beep();
+        setHit(true); setTimeout(() => setHit(false), 350);
+        setCount(c => c + 1);
+        setRecent(r => [code, ...r].slice(0, 3));
+        setHint("✓ " + code + " ajouté · suivant…");
+        lastMsg = now;
+        await new Promise(r => setTimeout(r, 600));
+      }
+    }
+    return () => {
+      cancelled = true; S.running = false;
+      try { S.stream && S.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { S.audio && S.audio.close(); } catch (e) {}
+    };
+  }, []);
+
+  function onZoom(e) {
+    const val = parseFloat(e.target.value);
+    setZoom(val);
+    const S = st.current;
+    if (S.hw && S.track) S.track.applyConstraints({ advanced: [{ zoom: val }] }).catch(() => {});
+    else S.z = val;
+  }
+  function toggleTorch() {
+    const S = st.current, nv = !torch;
+    if (S.track) S.track.applyConstraints({ advanced: [{ torch: nv }] }).then(() => setTorch(nv)).catch(() => {});
+  }
+  const vstyle = !zr.hw && zoom > 1 ? { transform: `scale(${zoom})` } : {};
+  return html`
+    <div class="live" ref=${wrapRef}>
+      <video ref=${vref} playsInline muted autoPlay style=${vstyle}></video>
+      <div class="top2">
+        <button class="pill" onClick=${onClose}>✕ Fermer</button>
+        <span class="pill">${count} scanné${count > 1 ? "s" : ""}</span>
+      </div>
+      <div class=${"frame" + (hit ? " hit" : "")} ref=${boxRef}><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hint">${hint}</div>
+      ${err && html`<div class="errbox">${err}</div>`}
+      <div class="bot">
+        <div class="rec">${recent.map(c => html`<span key=${c}>${c}</span>`)}</div>
+        <div class="zrow">
+          <span>🔍</span>
+          <input type="range" min=${zr.min} max=${zr.max} step=${zr.step} value=${zoom} onInput=${onZoom} aria-label="Zoom" />
+          <span>${zoom.toFixed(1)}×</span>
+        </div>
+        <div class="brow">
+          ${torch !== null && html`<button class=${"tg" + (torch ? " on" : "")} onClick=${toggleTorch}>🔦 Lampe</button>`}
+          <button class="go" onClick=${onClose}>Terminer</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- App ---------- */
+function App() {
+  const [list, setList] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("isbns") || "[]"); } catch (e) { return []; }
+  });
+  const [total, setTotal] = useState(() => {
+    try { return parseInt(localStorage.getItem("totalSent") || "0", 10) || 0; } catch (e) { return 0; }
+  });
+  const [busy, setBusy] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [sendMsg, setSendMsg] = useState(null);
+  const [paste, setPaste] = useState("");
+  const [showPaste, setShowPaste] = useState(false);
+  const [fallbackText, setFallbackText] = useState(null);
+  const [resetArmed, setResetArmed] = useState(false);
+  const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "auto"; } catch (e) { return "auto"; } });
+  const [live, setLive] = useState(false);
+  const camRef = useRef(null), galRef = useRef(null);
+  const knownRef = useRef(new Set());
+
+  useEffect(() => { try { localStorage.setItem("isbns", JSON.stringify(list)); } catch (e) {} }, [list]);
+  useEffect(() => { try { localStorage.setItem("totalSent", String(total)); } catch (e) {} }, [total]);
+  useEffect(() => {
+    const r = document.documentElement;
+    if (theme === "noir") r.setAttribute("data-theme", "dark");
+    else if (theme === "blanc") r.setAttribute("data-theme", "light");
+    else r.removeAttribute("data-theme");
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+  }, [theme]);
+  const cycleTheme = () => setTheme(t => t === "auto" ? "noir" : t === "noir" ? "blanc" : "auto");
+
+  const valid = list.filter(isbn13Valid);
+  const invalid = list.filter(x => !isbn13Valid(x));
+
+  // Ajoute en dédoublonnant ; retourne le nombre de numéros réellement nouveaux
+  const addIsbns = (arr) => {
+    const set = new Set(list);
+    const fresh = [];
+    for (const x of arr) if (!set.has(x)) { set.add(x); fresh.push(x); }
+    if (fresh.length) setList([...list, ...fresh]);
+    return fresh;
+  };
+
+  function summary(arr, fresh, extra) {
+    const badNew = fresh.filter(x => !isbn13Valid(x)).length;
+    const parts = [`${fresh.length} nouvel${fresh.length > 1 ? "s" : ""} numéro${fresh.length > 1 ? "s" : ""} ajouté${fresh.length > 1 ? "s" : ""}`];
+    if (arr.length > fresh.length) parts.push(`${arr.length - fresh.length} déjà dans la liste`);
+    if (badNew) parts.push(`⚠️ ${badNew} à vérifier (en orange)`);
+    if (extra) parts.push(extra);
+    return { t: badNew || extra ? "warn" : "ok", s: parts.join(" · ") + "." };
+  }
+
+  async function onFiles(e) {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    setMsg(null); setSendMsg(null);
+    const all = [];
+    let failed = 0;
+    for (let i = 0; i < files.length; i++) {
+      setBusy(`Analyse de la photo ${i + 1}/${files.length}…`);
+      await tick();
+      try { all.push(...await scanFile(files[i])); } catch (err) { failed++; }
+    }
+    setBusy(null);
+    const uniq = [...new Set(parseIsbns(all.join("\n")))];
+    if (!uniq.length) {
+      setMsg({ t: "err", s: failed ? "Impossible de lire la photo." : "Aucun code-barres détecté. Rapprochez-vous, évitez les reflets, ou collez les numéros à la main." });
+      return;
+    }
+    const fresh = addIsbns(uniq);
+    setMsg(summary(uniq, fresh, failed ? `${failed} photo(s) illisible(s)` : null));
+  }
+
+  function openLive() {
+    knownRef.current = new Set(list);
+    setMsg(null); setSendMsg(null); setLive(true);
+  }
+  function onLiveCode(code) {
+    setList(prev => prev.includes(code) ? prev : [...prev, code]);
+  }
+
+  function addPasted() {
+    const uniq = [...new Set(parseIsbns(paste))];
+    if (!uniq.length) { setMsg({ t: "err", s: "Aucun numéro trouvé." }); return; }
+    const fresh = addIsbns(uniq);
+    setPaste(""); setShowPaste(false); setSendMsg(null);
+    setMsg(summary(uniq, fresh, null));
+  }
+
+  async function copyList() {
+    const text = valid.join("\n");
+    try { await navigator.clipboard.writeText(text); setFallbackText(null); setSendMsg({ t: "ok", s: `${valid.length} ISBN valide${valid.length > 1 ? "s" : ""} copié${valid.length > 1 ? "s" : ""} : collez-les dans Google Sheets.` }); }
+    catch (e) { setFallbackText(text); setSendMsg({ t: "warn", s: "Copie automatique refusée : sélectionnez le texte ci-dessous." }); }
+  }
+
+  async function sendToSheets() {
+    if (!valid.length) return;
+    setSending(true); setSendMsg(null); setFallbackText(null);
+    const toSend = valid.slice();
+    const inScript = !!(window.google && google.script && google.script.run);
+    try {
+      let added = toSend.length, dups = [];
+      if (inScript) {
+        // Servie par Apps Script : appel direct, avec confirmation réelle et anti-doublons côté feuille.
+        const res = await new Promise((resolve, reject) =>
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).ajouterIsbns(toSend));
+        added = res.ajoutes; dups = res.doublons || [];
+      } else {
+        // Hors Apps Script : text/plain + no-cors évite la requête préliminaire CORS (réponse non lisible).
+        // Le corps reste du JSON : {"isbns":[...]}. Seuls les ISBN valides partent.
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ isbns: toSend })
+        });
+      }
+      setTotal(t => t + added);
+      setList(prev => prev.filter(x => !toSend.includes(x)));
+      setMsg(null);
+      setSendMsg({ t: "sent", s: `Envoyé vers Google Sheets ✓ (${added} ISBN)`
+        + (dups.length ? ` · ${dups.length} déjà dans la feuille (non ajouté${dups.length > 1 ? "s" : ""})` : "")
+        + (invalid.length ? ` · ⚠️ ${invalid.length} numéro${invalid.length > 1 ? "s" : ""} non envoyé${invalid.length > 1 ? "s" : ""}, à corriger ou supprimer` : " · prêt pour la photo suivante") });
+    } catch (e) {
+      setSendMsg({ t: "err", s: inScript
+        ? "Échec de l'écriture dans la feuille : " + ((e && e.message) || e) + ". Vos ISBN sont conservés."
+        : "Envoi impossible (réseau ?). Vos ISBN sont conservés : réessayez, ou utilisez « Copier »." });
+    }
+    setSending(false);
+  }
+
+  function resetTotal() {
+    if (!resetArmed) { setResetArmed(true); setTimeout(() => setResetArmed(false), 4000); return; }
+    setTotal(0); setResetArmed(false);
+  }
+
+  const n = list.length;
+  return html`
+    <div class="app">
+      <h1>Scanner ISBN</h1>
+      <p class="sub">Photo · liste · Google Sheets</p>
+
+      <div class="top">
+        <span class=${"tot" + (total >= QUOTA ? " full" : "")}>Total envoyés : ${total} / ${QUOTA}${total >= QUOTA ? " ⚠️" : ""}</span>
+        <span class="acts">
+          ${total > 0 && html`<button class="rz" onClick=${resetTotal}>${resetArmed ? "Confirmer ?" : "Remise à 0"}</button>`}
+          <button class="rz" aria-label="Thème" onClick=${cycleTheme}>${theme === "auto" ? "Auto" : theme === "noir" ? "Noir" : "Blanc"}</button>
+        </span>
+      </div>
+
+      <div class="card">
+        <input ref=${camRef} class="hid" type="file" accept="image/*" capture="environment" onChange=${onFiles} />
+        <input ref=${galRef} class="hid" type="file" accept="image/*" multiple onChange=${onFiles} />
+        <button class="btn primary" disabled=${!!busy} onClick=${openLive}>🎯 Scanner en direct</button>
+        <div class="row" style=${{ marginTop: 8 }}>
+          <button class="btn" disabled=${!!busy} onClick=${() => camRef.current.click()}>📷 Photo</button>
+          <button class="btn" disabled=${!!busy} onClick=${() => galRef.current.click()}>🖼️ Galerie</button>
+          <button class="btn" onClick=${() => setShowPaste(!showPaste)}>⌨️ Coller des ISBN</button>
+        </div>
+        ${showPaste && html`
+          <div style=${{ marginTop: 10 }}>
+            <textarea placeholder="Un ISBN par ligne (tirets acceptés)" value=${paste} onInput=${e => setPaste(e.target.value)}></textarea>
+            <button class="btn" style=${{ marginTop: 8 }} onClick=${addPasted}>Ajouter à la liste</button>
+          </div>`}
+        ${busy && html`<div class="msg warn"><span class="spin"></span>${busy}</div>`}
+        ${msg && html`<div class=${"msg " + msg.t}>${msg.s}</div>`}
+      </div>
+
+      <div class="head">
+        <h2>ISBN détectés (${n})</h2>
+        ${n > 0 && html`<button class="link" onClick=${() => { setList([]); setMsg(null); setSendMsg(null); setFallbackText(null); }}>Tout vider</button>`}
+      </div>
+      ${n === 0
+        ? html`<div class="empty">Aucun ISBN pour l'instant.</div>`
+        : html`<ul>${list.map((x, i) => {
+            const ok = isbn13Valid(x);
+            return html`
+            <li key=${x} class=${ok ? "" : "bad"}>
+              <span class="n">${ok ? i + 1 : "⚠️"}</span>
+              <code>${x}${!ok && html`<span class="why">${whyInvalid(x)}</span>`}</code>
+              <button aria-label=${"Supprimer " + x} onClick=${() => setList(list.filter(y => y !== x))}>×</button>
+            </li>`; })}</ul>`}
+      ${fallbackText && html`<textarea readOnly onFocus=${e => e.target.select()} value=${fallbackText} style=${{ marginTop: 10 }}></textarea>`}
+    </div>
+
+    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${onLiveCode} knownRef=${knownRef} />`}
+
+    <div class="bar"><div class="in">
+      ${sendMsg && html`<div class=${"msg " + sendMsg.t} style=${{ marginTop: 0 }}>${sendMsg.s}</div>`}
+      <div class="row">
+        <button class="btn" style=${{ flex: "0 0 38%" }} disabled=${!valid.length} onClick=${copyList}>Copier</button>
+        <button class="btn primary" style=${{ minHeight: 48 }} disabled=${!valid.length || sending || !!busy} onClick=${sendToSheets}>
+          ${sending ? html`<span class="spin"></span>` : null}Envoyer vers Google Sheets${valid.length ? ` (${valid.length})` : ""}
+        </button>
+      </div>
+    </div></div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>
