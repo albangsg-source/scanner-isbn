@@ -116,6 +116,8 @@ li.st-dup{border-style:dashed}
 li .why{font-size:11px;letter-spacing:.1em}
 li button.auth{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;padding:7px 9px;color:var(--ink)}
 .btn.go{background:var(--acc);color:var(--acc-ink)}
+.live .dupbox{position:absolute;left:16px;right:16px;top:60%;background:#000;border:1px solid #fff;padding:14px;z-index:5;font-size:15px}
+li button.del{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);padding:7px 9px;color:var(--ink);font-size:11px}
 .btn.red{background:#d11a1a;color:#fff;border-color:#d11a1a}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -250,7 +252,7 @@ async function scanFile(file) {
 
 
 /* ---------- Scanner en direct (cadre, zoom, torche, détection automatique) ---------- */
-function LiveScanner({ onClose, onCode }) {
+function LiveScanner({ onClose, onCode, onAuth }) {
   const vref = useRef(null), boxRef = useRef(null), wrapRef = useRef(null);
   const st = useRef({ stream: null, running: true, z: 1, hw: false, track: null, audio: null });
   const [err, setErr] = useState(null);
@@ -261,6 +263,7 @@ function LiveScanner({ onClose, onCode }) {
   const [recent, setRecent] = useState([]);
   const [count, setCount] = useState(0);
   const [hint, setHint] = useState("Placez le code-barres dans le cadre");
+  const [dupP, setDupP] = useState(null);
 
   function beep() {
     try {
@@ -365,7 +368,8 @@ function LiveScanner({ onClose, onCode }) {
         if (status === "dup") {
           if (!dupSeen.has(code)) {
             dupSeen.add(code); beep();
-            setHint("Doublon : " + code + " (à autoriser ou ✕ dans la liste)");
+            setDupP(code);
+            setHint("Doublon : " + code);
           } else if (now - lastMsg > 1500) setHint("Déjà scanné : " + code);
           lastMsg = now;
           await new Promise(r => setTimeout(r, 600));
@@ -408,6 +412,13 @@ function LiveScanner({ onClose, onCode }) {
       </div>
       <div class=${"frame" + (hit ? " hit" : "")} ref=${boxRef}><i></i><i></i><i></i><i></i><b></b></div>
       <div class="hint">${hint}</div>
+      ${dupP && html`<div class="dupbox">
+        <div>Déjà scanné : ${dupP}<br/>Avez-vous un 2ᵉ exemplaire ?</div>
+        <div class="brow" style=${{ marginTop: 10 }}>
+          <button class="go" onClick=${() => { onAuth(dupP); setDupP(null); setHint("✓ 2ᵉ exemplaire ajouté · suivant…"); }}>Oui, ajouter</button>
+          <button class="tg" onClick=${() => { setDupP(null); setHint("Ignoré · suivant…"); }}>Non, ignorer</button>
+        </div>
+      </div>`}
       ${err && html`<div class="errbox">${err}</div>`}
       <div class="bot">
         <div class="rec">${recent.map(c => html`<span key=${c}>${c}</span>`)}</div>
@@ -481,6 +492,15 @@ function App() {
     itemsRef.current = [...itemsRef.current, it];
     setItems(prev => [...prev, it]);
     return exists ? "dup" : "new";
+  }
+  function liveCode(code) {
+    if (itemsRef.current.some(it => it.isbn === code)) return "dup";
+    return addCode(code);
+  }
+  function liveAuth(code) {
+    const it = { id: ++uid, isbn: code, st: "wait", copy: true };
+    itemsRef.current = [...itemsRef.current, it];
+    setItems(prev => [...prev, it]);
   }
   const setSt = (id, st, extra) => setItems(prev => prev.map(it => it.id === id ? { ...it, st, ...(extra || {}) } : it));
   const removeItem = (id) => setItems(prev => prev.filter(it => it.id !== id));
@@ -608,12 +628,12 @@ function App() {
               <span class="n">${n - i}</span>
               <code>${it.isbn}<span class="why">${!ok ? whyInvalid(it.isbn) : (LBL[it.st] || "") + (it.copy ? " · 2ᵉ exemplaire" : "")}</span></code>
               ${it.st === "dup" && html`<button class="auth" onClick=${() => setSt(it.id, "wait", { copy: true })}>Autoriser</button>`}
-              <button aria-label=${"Supprimer " + it.isbn} onClick=${() => removeItem(it.id)}>✕</button>
+              <button class="del" aria-label=${"Supprimer " + it.isbn} onClick=${() => removeItem(it.id)}>Supprimer</button>
             </li>`; })}</ul>`}
       ${fallbackText && html`<textarea readOnly onFocus=${e => e.target.select()} value=${fallbackText} style=${{ marginTop: 10 }}></textarea>`}
     </div>
 
-    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${addCode} />`}
+    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${liveCode} onAuth=${liveAuth} />`}
 
     <div class="bar"><div class="in">
       ${sendMsg && html`<div class=${"msg " + sendMsg.t} style=${{ marginTop: 0 }}>${sendMsg.s}</div>`}
