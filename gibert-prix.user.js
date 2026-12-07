@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gibert · relevé des prix instantané
 // @namespace    scanner-isbn
-// @version      1.0
+// @version      1.1
 // @description  Relève les prix Gibert des livres scannés (Sheet Inventaire_Vente_Livres) quand cette page est ouverte.
 // @match        https://www.gibert.com/sao*
 // @noframes
@@ -14,9 +14,11 @@
 // ==/UserScript==
 
 /* Principe : toutes les 5 secondes, demande à l'app la liste des ISBN sans prix Gibert,
-   les ajoute au panier Gibert (comme tu le ferais à la main), lit le prix estimé,
-   retire du panier les articles qu'elle vient d'ajouter (jamais les autres),
-   puis envoie les prix au Sheet. Aucune vente n'est jamais validée. */
+   les ajoute au panier Gibert (comme tu le ferais à la main), lit le prix estimé
+   et l'envoie au Sheet. Ensuite elle range le panier : elle y garde les livres que
+   l'app destine à Gibert (meilleur prix) et en retire ceux qu'elle avait ajoutés
+   et que l'app destine à Momox ou met en attente. Elle ne touche jamais aux articles
+   que tu as ajoutés toi-même. Aucune vente n'est jamais validée. */
 
 (function () {
   'use strict';
@@ -88,39 +90,94 @@
       .then(function (h) {
         var apres = parseBasket(h);
         var prix = [];
-        var suppr = [];
+        var ajoutes = [];
         isbns.forEach(function (i) {
           if (apres[i]) {
             prix.push({ isbn: i, gibert: apres[i].prix });
-            if (!avant[i] && apres[i].del) suppr.push(apres[i].del);
+            if (!avant[i]) ajoutes.push(i);
           } else {
             prix.push({ isbn: i, gibert: null, detail: 'Gibert : produit non repris (refusé à l\'ajout)' });
           }
         });
-        return { prix: prix, suppr: suppr };
+        return { prix: prix, ajoutes: ajoutes };
       });
   }
   function retirer(liens) {
     return liens.reduce(function (p, u) { return p.then(function () { return fetch(u, { credentials: 'include' }); }); }, Promise.resolve());
   }
 
+  /* ---------- Rangement du panier ---------- */
+  function lireListe(cle) { try { return JSON.parse(GM_getValue(cle, '[]')) || []; } catch (e) { return []; } }
+  function ecrireListe(cle, a) { GM_setValue(cle, JSON.stringify(a)); }
+
+  /* Met le panier Gibert en accord avec l'app. Retourne un petit texte d'état. */
+  function ranger(post) {
+    var mine = lireListe('mine');
+    var skip = lireListe('skip');
+    return post({ act: 'gib_sync' }).then(function (r) {
+      if (!r || r.error || !r.want) throw new Error('sync');
+      var want = r.want;
+      return get('/sao').then(function (h) {
+        var panier = parseBasket(h);
+        var retire = 0;
+        var enleves = [];
+        // 1. ce que j'avais ajouté et que l'app ne veut plus chez Gibert
+        var suivants = [];
+        mine.forEach(function (i) {
+          if (!panier[i]) { if (skip.indexOf(i) < 0) skip.push(i); return; } // retiré à la main : on n'y touche plus
+          if (want.indexOf(i) < 0 && panier[i].del) { enleves.push(panier[i].del); retire++; } else suivants.push(i);
+        });
+        // 2. ce que l'app veut chez Gibert et qui n'est pas dans le panier
+        var manque = want.filter(function (i) { return !panier[i] && skip.indexOf(i) < 0; }).slice(0, 10);
+        // les « voulus » qui ne sont plus à ignorer
+        skip = skip.filter(function (i) { return want.indexOf(i) >= 0; });
+        return retirer(enleves).then(function () {
+          if (!manque.length) return { ajoute: 0, refuse: 0 };
+          return releverGibert(manque).then(function (res) {
+            res.ajoutes.forEach(function (i) { if (suivants.indexOf(i) < 0) suivants.push(i); });
+            return { ajoute: res.ajoutes.length, refuse: manque.length - res.ajoutes.length };
+          });
+        }).then(function (b) {
+          ecrireListe('mine', suivants);
+          ecrireListe('skip', skip);
+          return { retire: retire, ajoute: b.ajoute, refuse: b.refuse };
+        });
+      });
+    });
+  }
+
   /* ---------- Boucle ---------- */
   function demarrer(post, badge) {
     var occupe = false;
+    var compteur = 0;
     function dit(t) { badge(t); }
+    function texteRange(b) {
+      var t = 'Panier Gibert à jour';
+      if (b.ajoute || b.retire) t += ' (+' + b.ajoute + ' / -' + b.retire + ')';
+      if (b.refuse) t += ' · ' + b.refuse + ' refusé(s) à l\'ajout (plafond ?)';
+      return t;
+    }
     function tour() {
       if (occupe) return;
       occupe = true;
+      compteur++;
+      var fait = false;
       post({ act: 'gib_pending' }).then(function (p) {
         if (p && p.error) { GM_deleteValue('k'); throw new Error('cle'); }
         var liste = (p && p.pending) || [];
-        if (!liste.length) { dit('Relevé Gibert actif · rien à faire'); return; }
+        if (!liste.length) {
+          if (compteur % 12 !== 1) { dit('Relevé Gibert actif · rien à faire'); return; }
+          return ranger(post).then(function (b) { dit('Relevé Gibert actif · ' + texteRange(b)); });
+        }
         liste = liste.slice(0, 10);
         dit('Relevé Gibert : ' + liste.length + ' livre(s)…');
         return releverGibert(liste).then(function (res) {
+          var mine = lireListe('mine');
+          res.ajoutes.forEach(function (i) { if (mine.indexOf(i) < 0) mine.push(i); });
+          ecrireListe('mine', mine);
           return post({ act: 'gib_save', prix: res.prix }).then(function (s) {
-            return retirer(res.suppr).then(function () {
-              dit('Relevé Gibert : ' + ((s && s.saved) || 0) + ' prix écrit(s)');
+            return ranger(post).then(function (b) {
+              dit('Relevé Gibert : ' + ((s && s.saved) || 0) + ' prix écrit(s) · ' + texteRange(b));
             });
           });
         });
