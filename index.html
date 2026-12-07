@@ -458,7 +458,7 @@ function App() {
     toastBusy.current = true;
     while (toastQ.current.length) {
       setToast(toastQ.current.shift());
-      await new Promise(r => setTimeout(r, 2000));
+      await new Promise(r => setTimeout(r, 6000));
       setToast(null);
       await new Promise(r => setTimeout(r, 150));
     }
@@ -468,13 +468,13 @@ function App() {
   function toastFor(p) {
     const m = eur(p.momox), g = eur(p.gibert);
     const nom = (p.titre && p.titre.trim()) || p.isbn;
-    if (m === null && g === null) return { no: true, a: nom, b: "Refusé par Momox et Gibert", c: "" };
+    if (m === null && g === null) return { no: true, a: nom, b: "Non repris (Momox et Gibert)", c: "→ Pile : Non repris" };
     const best = (g !== null && (m === null || parseFloat(p.gibert) > parseFloat(p.momox))) ? ["Gibert", g, m !== null ? "Momox " + m : "Momox : non repris"] : ["Momox", m, g !== null ? "Gibert " + g : "Gibert : non repris"];
-    return { no: false, a: nom, b: best[0] + " · " + best[1], c: best[2] };
+    return { no: false, a: nom, b: best[0] + " · " + best[1], c: "→ Carton " + best[0] + " · " + best[2] };
   }
   async function watchPrix(list) {
     const done = new Set(); const t0 = Date.now();
-    while (Date.now() - t0 < 90000 && done.size < list.length) {
+    while (Date.now() - t0 < 900000 && done.size < list.length) {
       await new Promise(r => setTimeout(r, 3000));
       try {
         const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ act: "prix_get", isbns: list.filter(i => !done.has(i)) }) });
