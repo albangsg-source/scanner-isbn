@@ -98,7 +98,10 @@ li.bad{border-style:dashed}
 .live .hint{position:absolute;left:0;right:0;top:calc(42% + min(88vw,460px)/5.2 + 16px);text-align:center;font-size:14px;z-index:3;padding:0 20px;text-shadow:0 1px 3px #000}
 .live .bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);z-index:3;display:flex;flex-direction:column;gap:10px}
 .live .rec{font:14px ui-monospace,Menlo,monospace;display:flex;flex-direction:column;gap:3px;min-height:20px}
-.live .rec span{background:#000c;border-radius:0;padding:4px 10px;width:max-content}
+.live .rec span{background:#000c;border-radius:0;padding:4px 10px;width:max-content;display:flex;align-items:center;gap:8px}
+.live .rec .dot{flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #fff8;background:transparent;animation:dotp 1s ease-in-out infinite alternate}
+.live .rec .dot.sent{border-color:#ff2b2b;background:#ff2b2b;box-shadow:0 0 8px #ff2b2b;animation:none}
+@keyframes dotp{from{opacity:.3}to{opacity:1}}
 .live .zrow{display:flex;align-items:center;gap:10px}
 .live .zrow input{flex:1;accent-color:#fff;height:34px}
 .live .zrow span{min-width:44px;text-align:right;font-weight:700}
@@ -254,7 +257,7 @@ async function scanFile(file) {
 
 
 /* ---------- Scanner en direct (cadre, zoom, torche, détection automatique) ---------- */
-function LiveScanner({ onClose, onCode, onAuth }) {
+function LiveScanner({ onClose, onCode, onAuth, items }) {
   const vref = useRef(null), boxRef = useRef(null), wrapRef = useRef(null);
   const st = useRef({ stream: null, running: true, z: 1, hw: false, track: null, audio: null });
   const [err, setErr] = useState(null);
@@ -430,7 +433,10 @@ function LiveScanner({ onClose, onCode, onAuth }) {
       </div>`}
       ${err && html`<div class="errbox">${err}</div>`}
       <div class="bot">
-        <div class="rec">${recent.map(c => html`<span key=${c}>${c}</span>`)}</div>
+        <div class="rec">${recent.map(c => {
+          const sent = (items || []).some(it => it.isbn === c && (it.st === "sent" || it.st === "sheet"));
+          return html`<span key=${c}><i class=${"dot" + (sent ? " sent" : "")} title=${sent ? "Envoyé pour vérification Gibert / Momox" : "Envoi en cours"}></i>${c}${sent ? " · envoyé" : ""}</span>`;
+        })}</div>
         <div class="zrow">
           <span>🔍</span>
           <input type="range" min=${zr.min} max=${zr.max} step=${zr.step} value=${zoom} onInput=${onZoom} aria-label="Zoom" />
@@ -708,7 +714,7 @@ function App() {
       ${fallbackText && html`<textarea readOnly onFocus=${e => e.target.select()} value=${fallbackText} style=${{ marginTop: 10 }}></textarea>`}
     </div>
 
-    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${liveCode} onAuth=${liveAuth} />`}
+    ${live && html`<${LiveScanner} onClose=${() => setLive(false)} onCode=${liveCode} onAuth=${liveAuth} items=${items} />`}
 
     <div class="bar"><div class="in">
       ${sendMsg && html`<div class=${"msg " + sendMsg.t} style=${{ marginTop: 0 }}>${sendMsg.s}</div>`}
