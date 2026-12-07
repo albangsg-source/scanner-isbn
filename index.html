@@ -119,6 +119,7 @@ li button.auth{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;te
 .live .dupbox{position:absolute;left:16px;right:16px;top:60%;background:#000;border:1px solid #fff;padding:14px;z-index:5;font-size:15px}
 li button.del{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);padding:7px 9px;color:var(--ink);font-size:11px}
 .btn.red{background:#d11a1a;color:#fff;border-color:#d11a1a}
+.res{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}.res li{display:flex;gap:12px;align-items:center;border:1px solid var(--line,#888);border-left:4px solid #1a9f55;border-radius:8px;padding:8px}.res li.no{border-left-color:#d33}.res img{width:44px;height:64px;object-fit:cover;border-radius:3px;background:#8884;flex:none}.res b{display:block;font-size:15px}.res small{display:block;font-size:13px;opacity:.75;overflow-wrap:anywhere}
 .ptoast{position:fixed;left:12px;right:12px;top:12px;z-index:99999;margin:0 auto;max-width:480px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #fff;border-radius:10px;padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none}.ptoast small{display:block;font:400 13px/1.3 system-ui,sans-serif;opacity:.8;margin-top:3px}.ptoast b{color:#7dffa6}.ptoast.no b{color:#ff8a8a}
 .nav{display:flex;margin:0 0 14px}.nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;border:1px solid var(--line2);font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;background:var(--card);color:var(--ink)}.nav a+a{margin-left:-1px}.nav a.on{background:var(--ink);color:var(--bg)}
 </style>
@@ -445,6 +446,14 @@ function LiveScanner({ onClose, onCode, onAuth }) {
 
 /* ---------- App ---------- */
 let uid = 0;
+function coverUrl(i) {
+  const d = String(i).replace(/\D/g, "");
+  if (d.length !== 13) return "";
+  const b = d.slice(3, 12); let s = 0;
+  for (let k = 0; k < 9; k++) s += (10 - k) * +b[k];
+  const c = (11 - (s % 11)) % 11;
+  return "https://images-na.ssl-images-amazon.com/images/P/" + b + (c === 10 ? "X" : c) + ".08.MZZZZZZZ.jpg";
+}
 const LBL = { wait: "EN ATTENTE", sending: "ENVOI…", sent: "ENVOYÉ ✓", dup: "DOUBLON", sheet: "DÉJÀ DANS LE SHEET", bad: "À VÉRIFIER" };
 function App() {
   const [items, setItems] = useState(() => {
@@ -458,6 +467,7 @@ function App() {
   const [busy, setBusy] = useState(null);
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(null);
+  const [results, setResults] = useState([]);
   const toastQ = useRef([]);
   const toastBusy = useRef(false);
   async function pumpToast() {
@@ -489,7 +499,8 @@ function App() {
         (j.prix || []).forEach(p => {
           if (done.has(p.isbn) || String(p.momox).trim() === "" || String(p.gibert).trim() === "") return;
           done.add(p.isbn);
-          toastQ.current.push(toastFor(p));
+          const tf = toastFor(p); toastQ.current.push(tf);
+          setResults(r => [{ isbn: p.isbn, ...tf }, ...r.filter(x => x.isbn !== p.isbn)].slice(0, 30));
         });
         pumpToast();
       } catch (e) { /* on réessaie au tour suivant */ }
@@ -572,11 +583,12 @@ function App() {
     }
     setBusy(null);
     const uniq = [...new Set(parseIsbns(all.join("\n")))];
-    setPhoto({ ok: uniq.length > 0, codes: uniq });
+    if (uniq.length) uniq.forEach(addCode);
+    setPhoto({ ok: uniq.length > 0, codes: uniq, added: true });
   }
   function photoValidate() {
     if (!photo) return;
-    if (photo.ok) { photo.codes.forEach(addCode); setMsg(null); }
+    setMsg(null);
     setPhoto(null);
     setTimeout(() => camRef.current && camRef.current.click(), 50);
   }
@@ -665,12 +677,18 @@ function App() {
         ${photo && html`
           <div style=${{ marginTop: 10 }}>
             ${photo.ok && html`<div class="msg ok">${photo.codes.join(" · ")}</div>`}
-            <button class=${"btn go" + (photo.ok ? "" : " red")} style=${{ marginTop: 8 }} onClick=${photoValidate}>${photo.ok ? "Panier et continuer" : "Non reconnu · reprendre la photo"}</button>
-            <button class="link" onClick=${() => setPhoto(null)}>Annuler</button>
+            <button class=${"btn go" + (photo.ok ? "" : " red")} style=${{ marginTop: 8 }} onClick=${photoValidate}>${photo.ok ? "Ajouté ✓ · photo suivante" : "Non reconnu · reprendre la photo"}</button>
           </div>`}
         ${msg && html`<div class=${"msg " + msg.t}>${msg.s}</div>`}
       </div>
 
+      ${results.length > 0 && html`
+        <div class="head"><h2>Prix · reprise (${results.length})</h2><button class="link" onClick=${() => setResults([])}>Effacer</button></div>
+        <ul class="res">${results.map(r => html`
+          <li key=${r.isbn} class=${r.no ? "no" : ""}>
+            <img src=${coverUrl(r.isbn)} alt="" onError=${e => e.target.style.visibility = "hidden"} />
+            <div><b>${r.b}</b><small>${r.a}</small><small>${r.c}</small></div>
+          </li>`)}</ul>`}
       <div class="head">
         <h2>Panier · ISBN (${n})</h2>
         ${n > 0 && html`<button class="link" onClick=${() => { setItems([]); setMsg(null); setSendMsg(null); setFallbackText(null); }}>Tout vider</button>`}
