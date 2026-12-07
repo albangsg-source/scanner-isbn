@@ -119,6 +119,7 @@ li button.auth{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;te
 .live .dupbox{position:absolute;left:16px;right:16px;top:60%;background:#000;border:1px solid #fff;padding:14px;z-index:5;font-size:15px}
 li button.del{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);padding:7px 9px;color:var(--ink);font-size:11px}
 .btn.red{background:#d11a1a;color:#fff;border-color:#d11a1a}
+.ptoast{position:fixed;left:12px;right:12px;top:12px;z-index:99999;margin:0 auto;max-width:480px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #fff;border-radius:10px;padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none}.ptoast small{display:block;font:400 13px/1.3 system-ui,sans-serif;opacity:.8;margin-top:3px}.ptoast b{color:#7dffa6}.ptoast.no b{color:#ff8a8a}
 .nav{display:flex;margin:0 0 14px}.nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;border:1px solid var(--line2);font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;background:var(--card);color:var(--ink)}.nav a+a{margin-left:-1px}.nav a.on{background:var(--ink);color:var(--bg)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -449,6 +450,44 @@ function App() {
   const [total, setTotal] = useState(() => { try { return parseInt(localStorage.getItem("totalSent") || "0", 10) || 0; } catch (e) { return 0; } });
   const [busy, setBusy] = useState(null);
   const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastQ = useRef([]);
+  const toastBusy = useRef(false);
+  async function pumpToast() {
+    if (toastBusy.current) return;
+    toastBusy.current = true;
+    while (toastQ.current.length) {
+      setToast(toastQ.current.shift());
+      await new Promise(r => setTimeout(r, 2000));
+      setToast(null);
+      await new Promise(r => setTimeout(r, 150));
+    }
+    toastBusy.current = false;
+  }
+  function eur(v) { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n.toFixed(2).replace(".", ",") + " €"; }
+  function toastFor(p) {
+    const m = eur(p.momox), g = eur(p.gibert);
+    const nom = (p.titre && p.titre.trim()) || p.isbn;
+    if (m === null && g === null) return { no: true, a: nom, b: "Refusé par Momox et Gibert", c: "" };
+    const best = (g !== null && (m === null || parseFloat(p.gibert) > parseFloat(p.momox))) ? ["Gibert", g, m !== null ? "Momox " + m : "Momox : non repris"] : ["Momox", m, g !== null ? "Gibert " + g : "Gibert : non repris"];
+    return { no: false, a: nom, b: best[0] + " · " + best[1], c: best[2] };
+  }
+  async function watchPrix(list) {
+    const done = new Set(); const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && done.size < list.length) {
+      await new Promise(r => setTimeout(r, 3000));
+      try {
+        const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ act: "prix_get", isbns: list.filter(i => !done.has(i)) }) });
+        const j = await r.json();
+        (j.prix || []).forEach(p => {
+          if (done.has(p.isbn) || String(p.momox).trim() === "" || String(p.gibert).trim() === "") return;
+          done.add(p.isbn);
+          toastQ.current.push(toastFor(p));
+        });
+        pumpToast();
+      } catch (e) { /* on réessaie au tour suivant */ }
+    }
+  }
   const [msg, setMsg] = useState(null);
   const [sendMsg, setSendMsg] = useState(null);
   const [paste, setPaste] = useState("");
@@ -558,6 +597,7 @@ function App() {
       const dupSet = new Set(res.doublons || []);
       setItems(prev => prev.map(it => !ids.includes(it.id) ? it : { ...it, st: dupSet.has(it.isbn) && !it.copy ? "sheet" : (dupSet.has(it.isbn) ? "sheet" : "sent") }));
       setTotal(t => t + res.ajoutes);
+      watchPrix(toSend);
       setSendMsg({ t: "sent", s: `Envoyé vers Google Sheets ✓ (${res.ajoutes} ISBN)` + (dupSet.size ? ` · ${dupSet.size} déjà dans le Sheet` : "") + (invalidN ? ` · ⚠️ ${invalidN} à corriger ou supprimer` : "") });
     } catch (e) {
       setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, st: "wait" } : it));
@@ -578,6 +618,7 @@ function App() {
   const shown = items.slice().reverse();
   return html`
     <div class="app">
+      ${toast && html`<div class=${"ptoast" + (toast.no ? " no" : "")} role="status"><b>${toast.b}</b><small>${toast.a}</small>${toast.c && html`<small>${toast.c}</small>`}</div>`}
       <nav class="nav"><a class="on" href="./"><svg width="18" height="18" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M8 20V10a2 2 0 0 1 2-2h10M44 8h10a2 2 0 0 1 2 2v10M56 44v10a2 2 0 0 1-2 2H44M20 56H10a2 2 0 0 1-2-2V44" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><g fill="currentColor" opacity=".6"><rect x="17" y="20" width="2" height="24"/><rect x="22" y="20" width="4" height="24"/><rect x="29" y="20" width="2" height="24"/><rect x="34" y="20" width="3" height="24"/><rect x="40" y="20" width="2" height="24"/><rect x="45" y="20" width="2" height="24"/></g><rect x="12" y="31" width="40" height="2" fill="currentColor"/></svg>Scanner</a><a href="https://script.google.com/macros/s/AKfycbxGIqlUr2hTbgOrOWkCN8fs1-NXbAjpV2qJo1duln-INZbiCxvZix-yweFruLWoyPuD/exec?page=paniers">Paniers</a></nav>
       <h1 class="brand"><svg width="34" height="34" viewBox="0 0 64 64" fill="none" role="img" aria-label="Logo"><path d="M8 20V10a2 2 0 0 1 2-2h10M44 8h10a2 2 0 0 1 2 2v10M56 44v10a2 2 0 0 1-2 2H44M20 56H10a2 2 0 0 1-2-2V44" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><g fill="currentColor" opacity=".6"><rect x="17" y="20" width="2" height="24"/><rect x="22" y="20" width="4" height="24"/><rect x="29" y="20" width="2" height="24"/><rect x="34" y="20" width="3" height="24"/><rect x="40" y="20" width="2" height="24"/><rect x="45" y="20" width="2" height="24"/></g><rect x="12" y="31" width="40" height="2" fill="currentColor"/></svg><span>Scanner ISBN</span></h1>
       <p class="sub">Direct · liste · Google Sheets</p>
