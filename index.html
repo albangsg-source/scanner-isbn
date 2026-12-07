@@ -487,6 +487,14 @@ function App() {
         pumpToast();
       } catch (e) { /* on réessaie au tour suivant */ }
     }
+    if (list.length && done.size === list.length) {
+      toastQ.current.push({ no: false, a: "", b: "Prix à jour ✓", c: done.size + " livre" + (done.size > 1 ? "s" : "") + " traité" + (done.size > 1 ? "s" : "") });
+      try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+      pumpToast();
+    } else if (list.length) {
+      toastQ.current.push({ no: true, a: "", b: "Prix pas encore arrivés", c: (list.length - done.size) + " livre(s) en attente : appuie sur LANCE" });
+      pumpToast();
+    }
   }
   const [msg, setMsg] = useState(null);
   const [sendMsg, setSendMsg] = useState(null);
