@@ -334,6 +334,7 @@ function LiveScanner({ onClose, onCode, onAuth }) {
       const ctx = cv.getContext("2d", { willReadFrequently: true });
       let lastMsg = 0;
       const dupSeen = new Set();
+      const sessionSeen = new Set();
       while (S.running) {
         await new Promise(r => setTimeout(r, 90));
         const v = vref.current, wrap = wrapRef.current, box = boxRef.current;
@@ -365,6 +366,12 @@ function LiveScanner({ onClose, onCode, onAuth }) {
           if (now - lastMsg > 1500) { setHint("Code lu (" + code + ") : ce n'est pas un ISBN 978/979"); lastMsg = now; }
           continue;
         }
+        if (sessionSeen.has(code)) {
+          if (now - lastMsg > 1500) { setHint("Déjà scanné : " + code + " · quitte la caméra et reviens pour le rescanner"); lastMsg = now; }
+          await new Promise(r => setTimeout(r, 300));
+          continue;
+        }
+        sessionSeen.add(code);
         const status = onCode(code);
         if (status === "dup") {
           if (!dupSeen.has(code)) {
@@ -527,10 +534,10 @@ function App() {
 
   useEffect(() => {
     const key = waiting.map(it => it.isbn).join(",");
-    if (!auto || !waiting.length || sending || busy || live || autoErr === key) return;
-    const t = setTimeout(() => sendToSheets(), 800);
+    if (!auto || !waiting.length || sending || busy || autoErr === key) return;
+    const t = setTimeout(() => sendToSheets(), 500);
     return () => clearTimeout(t);
-  }, [items, auto, sending, busy, live, autoErr]);
+  }, [items, auto, sending, busy, autoErr]);
 
   // Ajoute un numéro. Retourne "new" ou "dup" (déjà scanné : ligne DOUBLON à autoriser ou supprimer).
   function addCode(code) {
