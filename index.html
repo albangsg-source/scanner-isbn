@@ -32,7 +32,7 @@ h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 .hid{display:none}
-textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:0;padding:10px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
+.manual{flex:1;min-width:0;min-height:48px;border:1px solid var(--line2);border-radius:0;padding:0 12px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink)}textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:0;padding:10px;font:16px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
 html,body{overflow-x:hidden}
 .head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
 .head h2{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
@@ -524,6 +524,7 @@ function App() {
   const [sendMsg, setSendMsg] = useState(null);
   const [paste, setPaste] = useState("");
   const [showPaste, setShowPaste] = useState(false);
+  const [manual, setManual] = useState("");
   const [fallbackText, setFallbackText] = useState(null);
   const [resetArmed, setResetArmed] = useState(false);
   const [live, setLive] = useState(false);
@@ -597,6 +598,13 @@ function App() {
     setMsg(null);
     setPhoto(null);
     setTimeout(() => camRef.current && camRef.current.click(), 50);
+  }
+
+  function addManual() {
+    const uniq = [...new Set(parseIsbns(manual))];
+    if (!uniq.length) { setMsg({ t: "err", s: "Tape un ISBN (13 chiffres, ou 10)." }); return; }
+    uniq.forEach(addCode);
+    setManual(""); setSendMsg(null); setMsg(null);
   }
 
   function addPasted() {
@@ -674,6 +682,10 @@ function App() {
           <button class="btn" disabled=${!!busy} onClick=${() => galRef.current.click()}>Galerie</button>
           <button class="btn" onClick=${() => setShowPaste(!showPaste)}>Coller</button>
         </div>
+        <div class="row" style=${{ marginTop: 8 }}>
+          <input class="manual" type="text" inputmode="numeric" autocomplete="off" placeholder="Taper un ISBN" value=${manual} onInput=${e => setManual(e.target.value)} onKeyDown=${e => { if (e.key === "Enter") addManual(); }} />
+          <button class="btn" style=${{ flex: "0 0 34%" }} onClick=${addManual}>Ajouter</button>
+        </div>
         ${showPaste && html`
           <div style=${{ marginTop: 10 }}>
             <textarea placeholder="Un ISBN par ligne (tirets acceptés)" value=${paste} onInput=${e => setPaste(e.target.value)}></textarea>
@@ -728,6 +740,11 @@ function App() {
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
 
+</script>
+<script>
+// Garde l'écran allumé tant que la page est ouverte et visible.
+(function(){var wl=null;function lock(){try{if(navigator.wakeLock&&document.visibilityState==="visible"){navigator.wakeLock.request("screen").then(function(x){wl=x;}).catch(function(){});}}catch(e){}}
+lock();document.addEventListener("visibilitychange",lock);document.addEventListener("click",function(){if(!wl||wl.released)lock();});})();
 </script>
 </body>
 </html>
